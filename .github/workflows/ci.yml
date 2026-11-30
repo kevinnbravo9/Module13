@@ -1,5 +1,5 @@
 
-name: Module 12 CI/CD
+name: Module 13 CI/CD
 
 on:
   push:
@@ -15,19 +15,19 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: fastapi_test_db
+          POSTGRES_DB: module13_test_db
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d fastapi_test_db"
+          --health-cmd "pg_isready -U postgres -d module13_test_db"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_test_db
-      JWT_SECRET_KEY: module12-ci-test-secret-not-for-production
-      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_test_db
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/module13_test_db
+      JWT_SECRET_KEY: module13-ci-test-secret-not-for-production
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/module13_test_db
 
     steps:
       - name: Checkout repository
@@ -45,6 +45,10 @@ jobs:
 
       - name: Install Playwright Chromium
         run: playwright install --with-deps chromium
+
+      - name: Initialize database tables
+        run: |
+          python -c "from app.database import engine; from app.models import Base; Base.metadata.create_all(engine)"
 
       - name: Start FastAPI application
         run: |
@@ -69,12 +73,12 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Build Docker image
-        run: docker build -t module12:test .
+        run: docker build -t module13:test .
 
       - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "module12:test"
+          image-ref: "module13:test"
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
@@ -82,7 +86,7 @@ jobs:
 
   deploy:
     needs: security
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/module12' || github.ref == 'refs/heads/main')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/module13' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
 
     steps:
@@ -104,6 +108,6 @@ jobs:
           context: .
           push: true
           tags: |
-            kevinbravor99/fastapi-calculator-module12:latest
-            kevinbravor99/fastapi-calculator-module12:${{ github.sha }}
+            kevinbravor99/fastapi-calculator-module13:latest
+            kevinbravor99/fastapi-calculator-module13:${{ github.sha }}
           platforms: linux/amd64

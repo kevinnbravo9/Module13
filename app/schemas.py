@@ -142,3 +142,22 @@ class UserLogin(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# Module 13 authentication schemas
+class RegisterRequest(UserCreate):
+    confirm_password: str | None = None
+
+    @model_validator(mode="after")
+    def validate_password_confirmation(self):
+        if (
+            self.confirm_password is not None
+            and self.password != self.confirm_password
+        ):
+            raise ValueError("Passwords do not match")
+        return self
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1)

@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block title %}Login | FastAPI Calculator{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Log in to your calculator account.</p>
+
+    <div id="errorAlert" class="alert alert-error hidden" role="alert">
+        <span id="errorMessage"></span>
+    </div>
+
+    <div id="successAlert" class="alert alert-success hidden" role="status">
+        <span id="successMessage"></span>
+    </div>
+
+    <form id="loginForm" novalidate>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   autocomplete="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" id="loginButton">Log in</button>
+    </form>
+
+    <p class="form-footer">
+        Don't have an account?
+        <a href="/register">Register now</a>
+    </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/login.js" defer></script>
+{% endblock %}

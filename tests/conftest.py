@@ -1,6 +1,6 @@
-"""Shared PostgreSQL test fixtures for Module 10.
+"""Shared PostgreSQL test fixtures for Module 13.
 
-Requires a dedicated TEST_DATABASE_URL containing fastapi_test_db.
+Requires a dedicated TEST_DATABASE_URL containing module13_test_db.
 Never points tests at the application database.
 """
 import os
@@ -16,10 +16,10 @@ from app.models import Base
 def test_engine():
     url = os.getenv(
         "TEST_DATABASE_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_test_db",
+        "postgresql+psycopg://postgres:postgres@localhost:5432/module13_test_db",
     )
-    if "fastapi_test_db" not in url:
-        raise RuntimeError("Refusing to run tests outside fastapi_test_db")
+    if "module13_test_db" not in url:
+        raise RuntimeError("Refusing to run tests outside module13_test_db")
     engine = create_engine(url, pool_pre_ping=True)
     Base.metadata.create_all(engine)
     yield engine

@@ -139,3 +139,66 @@ def login_token(
 from app.calculation_routes import router as calculation_router
 
 app.include_router(calculation_router)
+
+
+# Module 13 authentication endpoints
+from app.schemas import RegisterRequest, LoginRequest
+
+
+@app.post("/register", response_model=UserRead, status_code=201)
+def register_account(user_data: RegisterRequest, db: Session = Depends(get_db)):
+    try:
+        return create_user(db, user_data)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/login", response_model=TokenResponse)
+def login_account(user_data: LoginRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == user_data.email).first()
+
+    if not user or not user.password_hash or not verify_password(
+        user_data.password, user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return TokenResponse(
+        access_token=create_access_token(user.id),
+        token_type="bearer",
+    )
+
+
+# Module 13 frontend routes
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+@app.get("/register", include_in_schema=False)
+def register_page(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="register.html"
+    )
+
+
+@app.get("/login", include_in_schema=False)
+def login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="login.html"
+    )
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_page(request: Request):
+    return templates.TemplateResponse(
+        request=request, name="dashboard.html"
+    )
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}

@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}Register | FastAPI Calculator{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Register to access your calculator account.</p>
+
+    <div id="errorAlert" class="alert alert-error hidden" role="alert">
+        <span id="errorMessage"></span>
+    </div>
+
+    <div id="successAlert" class="alert alert-success hidden" role="status">
+        <span id="successMessage"></span>
+    </div>
+
+    <form id="registrationForm" novalidate>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username"
+                   minlength="3" maxlength="50"
+                   autocomplete="username" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   autocomplete="email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   minlength="8" autocomplete="new-password" required>
+            <p class="helper-text">
+                Password must contain at least 8 characters.
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password"
+                   name="confirm_password"
+                   autocomplete="new-password" required>
+        </div>
+
+        <button type="submit" id="registerButton">Register</button>
+    </form>
+
+    <p class="form-footer">
+        Already have an account?
+        <a href="/login">Log in</a>
+    </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/register.js" defer></script>
+{% endblock %}

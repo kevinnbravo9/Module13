@@ -1,53 +1,31 @@
-version: "3.8"
-
 services:
   web:
     build: .
-    container_name: fastapi_calculator
     ports:
-      - "8000:8000"
-    volumes:
-      - .:/app
+      - "8013:8000"
     environment:
-      - PYTHONDONTWRITEBYTECODE=1
-      - PYTHONUNBUFFERED=1
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/fastapi_db
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/module13_db
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY required}
+    command: >
+      sh -c "python -c 'from app.database import engine; from app.models import Base; Base.metadata.create_all(engine)' &&
+      uvicorn main:app --host 0.0.0.0 --port 8000"
     depends_on:
       db:
         condition: service_healthy
 
   db:
     image: postgres:15
-    container_name: fastapi_postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: fastapi_db
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: module13_db
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - module13_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi_db"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d module13_db"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: fastapi_pgadmin
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@example.com
-      PGADMIN_DEFAULT_PASSWORD: admin
-    ports:
-      - "5050:80"
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-
 volumes:
-  postgres_data:
-  pgadmin_data:
+  module13_data:

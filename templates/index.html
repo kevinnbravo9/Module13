@@ -77,13 +77,34 @@
             }
 
             try {
-                const response = await fetch(`/${operation}`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ a: a, b: b })
-                });
+                const token = sessionStorage.getItem("access_token");
+
+                const operationTypes = {
+                    add: "addition",
+                    subtract: "subtraction",
+                    multiply: "multiplication",
+                    divide: "division"
+                };
+
+                const response = await fetch(
+                    token ? "/calculations" : `/${operation}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            ...(token ? {
+                                "Authorization": `Bearer ${token}`
+                            } : {})
+                        },
+                        body: JSON.stringify(token ? {
+                            type: operationTypes[operation],
+                            inputs: [a, b]
+                        } : {
+                            a: a,
+                            b: b
+                        })
+                    }
+                );
 
                 const data = await response.json();
 

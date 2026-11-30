@@ -13,10 +13,10 @@ from app.user_service import create_user
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_test_db",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/module13_test_db",
 )
 
-if "fastapi_test_db" not in TEST_DATABASE_URL:
+if "module13_test_db" not in TEST_DATABASE_URL:
     raise RuntimeError("Tests must use the dedicated test database")
 
 engine = create_engine(TEST_DATABASE_URL)

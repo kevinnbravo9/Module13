@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard | FastAPI Calculator{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Dashboard</h1>
+    <p class="subtitle">Welcome to your calculator account.</p>
+
+    <div id="errorAlert" class="alert alert-error hidden" role="alert">
+        <span id="errorMessage"></span>
+    </div>
+
+    <div id="successAlert" class="alert alert-success hidden" role="status">
+        <span id="successMessage"></span>
+    </div>
+
+    <p id="authStatus">Verifying your session...</p>
+
+    <div id="dashboardContent" class="hidden">
+        <h2>Your Account</h2>
+
+        <p id="calculationCount"></p>
+
+        <div class="form-group">
+            <a href="/" class="button">Open Calculator</a>
+        </div>
+
+        <button type="button" id="logoutButton">
+            Log out
+        </button>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js" defer></script>
+{% endblock %}
