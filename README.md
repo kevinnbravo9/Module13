@@ -1,22 +1,28 @@
-# FastAPI Calculator – Module 12
+# FastAPI Calculator – Module 13
 
 ## Project Description
 
-This project continues my FastAPI Calculator application from previous modules. In Module 12, I focused on implementing polymorphic relationships, using the Factory Pattern, and validating calculation data with Pydantic.
+This project continues my FastAPI Calculator application from
+previous modules. In Module 13, I focused on integrating JWT
+authentication with a frontend interface, allowing users to
+register, log in, access a protected dashboard, and save
+calculations to a PostgreSQL database.
 
-The application uses FastAPI, SQLAlchemy, and PostgreSQL. It also keeps the secure user management features developed in Module 10.
+The application builds on the authentication, database,
+polymorphism, and calculation API features developed in
+previous assignments.
 
 ## GitHub Repository
 
-https://github.com/kevinnbravo9/Module12
+https://github.com/kevinnbravo9/Module13
 
 ## Docker Hub
 
-https://hub.docker.com/r/kevinbravor99/fastapi-calculator-module12
+https://hub.docker.com/r/kevinbravor99/fastapi-calculator-module13
 
 Docker image:
 
-`kevinbravor99/fastapi-calculator-module12:latest`
+`kevinbravor99/fastapi-calculator-module13:latest`
 
 ## Technologies Used
 
@@ -25,15 +31,56 @@ Docker image:
 - PostgreSQL
 - SQLAlchemy
 - Pydantic
+- JWT authentication
 - Argon2 password hashing with pwdlib
+- HTML, CSS, and JavaScript
+- Jinja2 templates
 - Pytest and pytest-cov
 - Playwright
 - Docker and Docker Compose
 - GitHub Actions
 - Trivy security scanning
-- HTML
 
-## Calculator Features
+## Module 13 Features
+
+### User Registration
+
+Users can create an account through the registration page.
+
+The registration form includes:
+
+- Username
+- Email address
+- Password
+- Password confirmation
+- Client-side and server-side validation
+- Success and error messages
+
+Passwords are securely hashed using Argon2 before being
+stored in the database.
+
+### User Login and JWT Authentication
+
+Registered users can log in using their email address
+and password.
+
+Successful authentication returns a JWT access token.
+The frontend stores the token in sessionStorage and
+includes it in the Authorization header when accessing
+protected API endpoints.
+
+Invalid credentials return an appropriate error message.
+
+### Protected Dashboard
+
+Authenticated users can access a dashboard that displays
+the number of saved calculations associated with their account.
+
+Users without an access token are redirected to the login page.
+Protected API endpoints reject unauthorized requests with
+HTTP 401.
+
+### Calculator Integration
 
 The calculator supports four basic operations:
 
@@ -42,105 +89,117 @@ The calculator supports four basic operations:
 - Multiplication
 - Division
 
-The application also includes input validation, division-by-zero protection, a web interface, and FastAPI endpoints.
+Authenticated calculations are submitted to the protected
+calculation API and saved in PostgreSQL.
 
+Users can return to the dashboard to view their updated
+number of saved calculations.
 
-## Module 12 – JWT Authentication and Calculation API
+The application also supports input validation and
+division-by-zero protection.
 
-### Authentication
+### Logout
 
-Users can register and log in securely. Passwords are hashed using Argon2.
+The logout functionality removes the JWT access token from
+sessionStorage and redirects the user to the login page.
 
-Successful login returns a JWT access token. Protected endpoints require
-a valid token, and unauthorized requests return HTTP 401.
+Subsequent protected API requests without a valid token
+are rejected.
 
-### Calculation BREAD Endpoints
+## Frontend Pages
+
+| Page | URL | Description |
+|---|---|---|
+| Home | `/` | Calculator interface |
+| Register | `/register` | User registration |
+| Login | `/login` | User authentication |
+| Dashboard | `/dashboard` | Authenticated account dashboard |
+| API Documentation | `/docs` | Interactive Swagger documentation |
+
+## Authentication Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/register` | Register a new user |
+| POST | `/login` | Authenticate and receive a JWT |
+
+## Calculation BREAD Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/calculations` | Create a calculation |
-| GET | `/calculations` | Read the user's calculations |
-| GET | `/calculations/{id}` | Read one calculation |
-| PUT | `/calculations/{id}` | Update a calculation |
+| GET | `/calculations` | Browse user calculations |
+| GET | `/calculations/{id}` | Read a calculation |
+| PUT | `/calculations/{id}` | Edit a calculation |
 | DELETE | `/calculations/{id}` | Delete a calculation |
 
-Calculations are associated with authenticated users. Users cannot
-access or modify calculations belonging to other accounts.
-
-### Module 12 Testing
-
-The new integration tests verify registration, login, JWT authentication,
-calculation operations, validation errors, and user access restrictions.
-
-Local results: **87 tests passed with 94% coverage**.
-
-## Previous Module Features – Polymorphic Calculations
-
-### SQLAlchemy Models
-
-Module 11 introduced a polymorphic calculation model using SQLAlchemy.
-
-The main `Calculation` class represents calculations stored in the database. Four subclasses represent the different operations:
-
-- `Addition`
-- `Subtraction`
-- `Multiplication`
-- `Division`
-
-These subclasses use the same database table and are distinguished by their calculation type.
-
-Each calculation includes an ID, user ID, calculation type (`type`), operands (`a` and `b`), an `inputs` list, an optional result, and creation and update timestamps (`created_at` and `updated_at`).
-
-### Polymorphism
-
-Polymorphism allows the application to work with different calculation types through a common interface.
-
-Each calculation subclass implements its own `get_result()` behavior. This makes it easier to organize the operations and add new calculation types in the future.
-
-### Factory Pattern
-
-The project uses the Factory Pattern through the `Calculation.create()` method.
-
-Instead of manually creating each calculation subclass, the factory selects the appropriate class based on the requested operation.
-
-This reduces repeated code and keeps the calculation creation process organized.
-
-### Pydantic Validation
-
-Pydantic schemas validate calculation data before it is used. `CalculationCreate` accepts either `a`, `b`, and `type`, or the existing `inputs` list and `type`, along with a valid `user_id`. `CalculationRead` includes `a`, `b`, `type`, `result`, and the calculation ID.
-
-The project includes:
-
-- `CalculationType`
-- `CalculationBase`
-- `CalculationCreate`
-- `CalculationRead`
-- `CalculationUpdate`
-- `CalculationResponse`
-
-Validation checks include:
-
-- Supported calculation types
-- At least two input numbers
-- Valid numeric values
-- Division-by-zero prevention
-- Valid user IDs
+Calculations are associated with authenticated users.
+Users cannot access or modify calculations belonging
+to other accounts.
 
 ## Previous Module Features
 
 ### PostgreSQL Integration
 
-Module 9 introduced PostgreSQL and database operations, including creating tables, inserting records, updating records, deleting records, and querying data.
+The application uses PostgreSQL and SQLAlchemy to store
+users and calculations.
+
+Database relationships associate each calculation with
+the user who created it.
 
 ### Secure User Management
 
-Module 10 introduced a SQLAlchemy `User` model, Pydantic user schemas, and password hashing.
+Passwords are hashed using Argon2 through pwdlib.
+The application validates user information and prevents
+duplicate usernames and email addresses.
 
-Passwords are hashed using Argon2 through pwdlib. The user service supports creating users and handling duplicate usernames or email addresses.
+User response schemas exclude password hashes.
 
-The `UserRead` schema excludes password hashes from returned user information.
+### Polymorphic Calculations
+
+The Calculation model supports four subclasses:
+
+- Addition
+- Subtraction
+- Multiplication
+- Division
+
+Each subclass implements its own get_result() method.
+
+The Factory Pattern is implemented through
+Calculation.create(), which selects the appropriate
+calculation subclass based on the requested operation.
+
+### Pydantic Validation
+
+Pydantic schemas validate user information and
+calculation data.
+
+Validation includes:
+
+- Valid email addresses
+- Minimum password length
+- Password confirmation
+- Supported calculation types
+- At least two input numbers
+- Finite numeric values
+- Division-by-zero prevention
 
 ## Running the Application Locally
+
+Clone the repository:
+
+```bash
+git clone -b module13 https://github.com/kevinnbravo9/Module13.git
+cd Module13
+```
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
 Install dependencies:
 
@@ -148,15 +207,37 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Configure DATABASE_URL and JWT_SECRET_KEY in a local .env file before starting the application. Use a separate PostgreSQL test database for integration tests.
+Configure the following environment variables in a
+local .env file:
 
-Start FastAPI:
+- DATABASE_URL
+- TEST_DATABASE_URL
+- JWT_SECRET_KEY
+
+Use separate PostgreSQL databases for development
+and integration testing.
+
+Generate a secure JWT secret using:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Do not commit the .env file or expose private credentials.
+
+Initialize database tables:
+
+```bash
+python -c "from app.database import engine; from app.models import Base; Base.metadata.create_all(engine)"
+```
+
+Start the application:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Open the application:
+Application:
 
 http://localhost:8000
 
@@ -164,107 +245,167 @@ API documentation:
 
 http://localhost:8000/docs
 
-## PostgreSQL and Docker Compose
+## Running with Docker Compose
 
-The project includes a Docker Compose configuration for the application and PostgreSQL environment.
+Configure JWT_SECRET_KEY in the local .env file.
 
-To start the configured services:
+Start the application and PostgreSQL services:
 
 ```bash
-docker compose up -d
+docker compose up --build -d
 ```
 
-Make sure the required database settings are configured before running integration tests.
+Open the application:
 
+http://localhost:8013
 
-## Manual Testing with OpenAPI
+API documentation:
 
-1. Start PostgreSQL and the FastAPI application.
-2. Open http://localhost:8000/docs.
-3. Register a user using POST /users/register.
-4. Log in using POST /users/login.
-5. Use Authorize with your registered credentials.
-6. Create a calculation using POST /calculations.
-7. Browse calculations using GET /calculations.
-8. Retrieve a calculation using GET /calculations/{id}.
-9. Update it using PUT /calculations/{id}.
-10. Delete it using DELETE /calculations/{id}.
-11. Confirm the deleted calculation returns HTTP 404.
-12. Verify invalid inputs and unauthorized requests return errors.
+http://localhost:8013/docs
 
-These checks were completed successfully during manual testing.
+Stop the services:
+
+```bash
+docker compose down
+```
+
+The PostgreSQL Docker volume preserves database records
+between container restarts.
+
+## Manual Testing
+
+The following functionality was manually verified:
+
+- Successful user registration
+- Successful login
+- Invalid login credentials
+- Authenticated dashboard access
+- Calculator operations
+- PostgreSQL calculation persistence
+- Updated saved calculation count
+- Logout and token removal
+- Unauthorized API requests returning HTTP 401
+
+Two example calculations were successfully saved
+and verified in PostgreSQL:
+
+| Operation | Inputs | Result |
+|---|---|---|
+| Addition | 20, 30 | 50 |
+| Addition | 4, 3 | 7 |
+
+The dashboard correctly displayed two saved calculations.
 
 ## Automated Testing
 
 The project includes unit, integration, and end-to-end tests.
 
-Run unit tests:
+### Unit and Integration Tests
 
 ```bash
-python -m pytest tests/unit -v
+python -m pytest tests/unit tests/integration --cov=app --cov-report=term-missing -v
 ```
 
-Run integration tests:
+Local results:
+
+- 88 tests passed
+- 94% backend code coverage
+
+### End-to-End Tests
+
+Install Playwright Chromium:
 
 ```bash
-python -m pytest tests/integration -v
+playwright install chromium
 ```
 
-Run end-to-end tests:
+Start the application on port 8000 using a dedicated
+testing database before running the browser tests.
 
 ```bash
-python -m pytest tests/e2e -v
+python -m pytest tests/e2e --no-cov -v
 ```
 
-Run unit and integration tests together:
+The eight Playwright tests cover:
 
-```bash
-python -m pytest tests/unit tests/integration -q
-```
+1. Calculator addition
+2. Successful user registration
+3. Successful login and authenticated dashboard
+4. Short password registration validation
+5. Incorrect password login
+6. Dashboard authentication requirements
+7. Authenticated calculation persistence
+8. Logout and protected dashboard access
 
-During local Module 12 verification, 87 unit and integration tests passed with 94% overall code coverage.
+All eight end-to-end tests passed through GitHub Actions.
 
-The integration tests cover calculation operations, polymorphic classes, factory creation, Pydantic validation, division-by-zero protection, the `a` and `b` fields, and database persistence.
+## Test Results
+
+| Testing Category | Result |
+|---|---|
+| Unit and integration tests | 88 passed |
+| Playwright end-to-end tests | 8 passed |
+| Total automated tests | 96 passed |
+| Backend code coverage | 94% |
+| Trivy security scan | Passed |
+| Docker Hub deployment | Successful |
 
 ## GitHub Actions CI/CD
 
-The GitHub Actions workflow includes three jobs:
+The automated CI/CD workflow includes three jobs:
 
-1. Test: Runs automated tests, including unit, integration, and end-to-end tests.
-2. Security: Builds the Docker image and scans it using Trivy.
-3. Deploy: Publishes the Docker image to Docker Hub after the required jobs succeed.
+1. Test: Runs unit, integration, and Playwright
+   end-to-end tests using PostgreSQL.
+2. Security: Builds the Docker image and scans it
+   using Trivy.
+3. Deploy: Publishes the Docker image to Docker Hub
+   after the required jobs succeed.
 
-The Module 12 workflow successfully completed all three jobs.
+All three jobs completed successfully.
+
+GitHub Actions:
+
+https://github.com/kevinnbravo9/Module13/actions
+
+Docker Hub credentials are stored securely using
+GitHub Actions repository secrets.
 
 ## Docker Hub Deployment
 
-The published Docker image is available at:
+The published image is available at:
 
-https://hub.docker.com/r/kevinbravor99/fastapi-calculator-module12
+https://hub.docker.com/r/kevinbravor99/fastapi-calculator-module13
 
-Pull the image:
-
-```bash
-docker pull --platform linux/amd64 kevinbravor99/fastapi-calculator-module12:latest
-```
-
-Run the published image:
+Pull the published image:
 
 ```bash
-docker run -d --name module12_verify --platform linux/amd64 --env-file .env -p 8012:8000 -e DATABASE_URL=postgresql+psycopg://postgres:postgres@host.docker.internal:5432/module12_db kevinbravor99/fastapi-calculator-module12:latest
+docker pull --platform linux/amd64 kevinbravor99/fastapi-calculator-module13:latest
 ```
 
-The published image was downloaded and tested successfully on port 8012 using Docker Desktop and an existing PostgreSQL database.
+The CI/CD workflow publishes both a latest tag and
+a commit-specific tag.
 
-The running FastAPI application returned HTTP 200 for:
-
-- `/docs`
-- `/openapi.json`
+Both tags were verified on Docker Hub following
+successful deployment.
 
 ## Conclusion
 
-Module 12 helped me understand JWT authentication, protected API endpoints, and how to connect calculations to authenticated users.
+Module 13 helped me understand how JWT authentication
+works with a frontend application. I learned how to
+connect registration and login forms to backend API
+endpoints, manage authentication tokens, and protect
+user-specific information.
 
-I also practiced validating calculation data with Pydantic and writing tests to confirm that the calculations work correctly.
+I also connected the calculator interface to PostgreSQL
+so authenticated users can save their calculations.
 
-This module builds on the database, security, and CI/CD features developed in the previous assignments.
+Using Playwright helped me understand how automated
+browser testing can verify the complete user experience.
+This module builds on the database, security, testing,
+and CI/CD concepts developed throughout the semester.
+
+## Course Information
+
+NJIT – IS601 Web Systems Development
+
+Module 13
